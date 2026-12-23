@@ -1,0 +1,18 @@
+schema_version = "1.0.0"
+
+id = "stylized_environment"
+version = "1.0.0"
+name = "Stylized Environment"
+tagline = "Paint stylized grass and paths, plant painterly trees"
+maintainer = "Manow"
+type = "add-on"
+
+tags = ["Add Mesh", "Geometry Nodes", "Paint", "Scene"]
+blender_version_min = "5.3.0"
+license = ["SPDX:MIT"]
+
+[permissions]
+files = "Load presets and save your own tree presets"
+
+[build]
+paths_exclude_pattern = ["__pycache__/", "*.pyc"]
