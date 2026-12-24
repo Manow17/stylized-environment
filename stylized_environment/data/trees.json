@@ -10,14 +10,14 @@
       "Branches": {"Density": 5, "Start From": 0.38, "Length": 2.5, "Angle": 0.45, "Upsweep": 0.5, "Width": 0.55},
       "Secondary Branches": {"Density": 2, "Length": 0.7},
       "Foliage": {"Clumps per Branch": 1, "Clumps From": 0.8, "Clump Size": 1.15, "Flatness": 1.15, "Smoothing": 3},
-      "Leaves": {"Shape": "Pointed", "Density": 70.0}
+      "Leaves": {"Shape": "Pointed", "Density": 42.0}
     },
     "birch": {
       "Trunk": {"Height": 7.2, "Width": 0.32, "Taper": 0.35, "Disp. Strength": 0.45, "Base Scale": 0.5, "Lean": 0.2},
       "Branches": {"Density": 17, "Start From": 0.38, "Length": 1.45, "Angle": 0.6, "Upsweep": 0.45, "Curl": -0.2, "Width": 0.42, "Crown Shape": "Column"},
       "Secondary Branches": {"Density": 2, "Length": 0.55},
       "Foliage": {"Clump Size": 0.7, "Flatness": 1.0, "Smoothing": 2, "Bumpiness": 0.4},
-      "Leaves": {"Shape": "Oval", "Size": 0.16, "Density": 75.0, "Droop": 0.3},
+      "Leaves": {"Shape": "Oval", "Size": 0.2, "Density": 45.0, "Droop": 0.3},
       "Colors": {"Bark Marks": 1.0}
     },
     "spruce": {
@@ -25,49 +25,49 @@
       "Branches": {"Density": 84, "Start From": 0.12, "Length": 2.5, "Angle": -0.62, "Upsweep": 0.1, "Curl": 0.2, "Width": 0.28, "Tiers": 7, "Crown Shape": "Cone", "Disp. Strength": 0.2},
       "Secondary Branches": {"Density": 0},
       "Foliage": {"Clumps per Branch": 4, "Clumps From": 0.05, "Clump Size": 0.66, "Clump Random": 0.15, "Flatness": 0.9, "Smoothing": 0, "Bumpiness": 0.3},
-      "Leaves": {"Shape": "Pointed", "Size": 0.24, "Density": 62.0, "Droop": 0.9, "Fluff": 0.6}
+      "Leaves": {"Shape": "Pointed", "Size": 0.3, "Density": 37.0, "Droop": 0.9, "Fluff": 0.6}
     },
     "slim_spruce": {
       "Trunk": {"Height": 11.0, "Width": 0.42, "Taper": 0.1, "Disp. Strength": 0.2, "Base Scale": 0.6, "Lean": 0.1},
       "Branches": {"Density": 90, "Start From": 0.1, "Length": 1.7, "Angle": -0.8, "Upsweep": 0.1, "Curl": 0.15, "Width": 0.25, "Tiers": 10, "Crown Shape": "Cone", "Disp. Strength": 0.25},
       "Secondary Branches": {"Density": 0},
       "Foliage": {"Clumps per Branch": 3, "Clumps From": 0.05, "Clump Size": 0.58, "Clump Random": 0.15, "Flatness": 1.15, "Smoothing": 0, "Bumpiness": 0.35},
-      "Leaves": {"Shape": "Pointed", "Size": 0.24, "Density": 60.0, "Droop": 0.95, "Fluff": 0.55}
+      "Leaves": {"Shape": "Pointed", "Size": 0.3, "Density": 36.0, "Droop": 0.95, "Fluff": 0.55}
     },
     "pine": {
       "Trunk": {"Height": 9.0, "Width": 0.5, "Taper": 0.35, "Disp. Strength": 0.6, "Lean": 0.35},
       "Branches": {"Density": 14, "Start From": 0.55, "Length": 1.9, "Angle": 0.1, "Upsweep": 0.35, "Tiers": 4, "Width": 0.4},
       "Secondary Branches": {"Density": 2, "Length": 0.6},
       "Foliage": {"Clump Size": 0.75, "Flatness": 0.42, "Smoothing": 1},
-      "Leaves": {"Shape": "Needle", "Size": 0.24, "Density": 130.0, "Droop": -0.4}
+      "Leaves": {"Shape": "Needle", "Size": 0.3, "Density": 78.0, "Droop": -0.4}
     },
     "poplar": {
       "Trunk": {"Height": 9.5, "Width": 0.42, "Taper": 0.2, "Disp. Strength": 0.15, "Base Scale": 0.6},
       "Branches": {"Density": 26, "Start From": 0.14, "Length": 1.15, "Angle": 1.0, "Upsweep": 0.2, "Width": 0.35, "Crown Shape": "Column"},
       "Secondary Branches": {"Density": 0},
       "Foliage": {"Clump Size": 0.62, "Flatness": 1.5, "Smoothing": 2},
-      "Leaves": {"Size": 0.17, "Density": 70.0, "Droop": -0.3}
+      "Leaves": {"Size": 0.21, "Density": 42.0, "Droop": -0.3}
     },
     "umbrella": {
       "Trunk": {"Height": 4.6, "Width": 0.5, "Taper": 0.45, "Disp. Strength": 1.1, "Lean": 0.5},
       "Branches": {"Density": 12, "Start From": 0.68, "Length": 2.7, "Angle": 0.42, "Upsweep": 0.0, "Width": 0.5, "Crown Shape": "Round", "Curl": 0.05},
       "Secondary Branches": {"Density": 3, "Length": 1.0},
       "Foliage": {"Clump Size": 1.0, "Flatness": 0.5, "Smoothing": 2, "Clumps From": 0.5},
-      "Leaves": {"Shape": "Round", "Size": 0.16, "Density": 75.0}
+      "Leaves": {"Shape": "Round", "Size": 0.2, "Density": 45.0}
     },
     "willow": {
       "Trunk": {"Height": 5.6, "Width": 0.75, "Taper": 0.4, "Disp. Strength": 0.9, "Base Scale": 1.1},
       "Branches": {"Density": 24, "Start From": 0.72, "Length": 2.7, "Angle": 0.6, "Upsweep": 0.5, "Curl": -1.75, "Width": 0.4, "Resolution Length": 12, "Disp. Strength": 0.25, "Crown Shape": "Column"},
       "Secondary Branches": {"Density": 0},
       "Foliage": {"Clumps per Branch": 7, "Clumps From": 0.25, "Clump Size": 0.46, "Flatness": 1.9, "Smoothing": 0, "Bumpiness": 0.3, "Clump Random": 0.2},
-      "Leaves": {"Shape": "Willow", "Size": 0.4, "Density": 55.0, "Droop": 1.6, "Fluff": 0.3}
+      "Leaves": {"Shape": "Willow", "Size": 0.5, "Density": 33.0, "Droop": 1.6, "Fluff": 0.3}
     },
     "bush": {
       "Trunk": {"Height": 0.7, "Width": 0.16, "Disp. Strength": 0.3, "Base Scale": 0.3, "Resolution Height": 8},
       "Branches": {"Density": 9, "Start From": 0.1, "Length": 0.8, "Angle": 0.3, "Upsweep": 0.7},
       "Secondary Branches": {"Density": 1, "Length": 0.3},
       "Foliage": {"Clumps per Branch": 1, "Clumps From": 0.7, "Clump Size": 0.46, "Flatness": 0.85, "Smoothing": 1},
-      "Leaves": {"Size": 0.15, "Density": 100.0},
+      "Leaves": {"Size": 0.19, "Density": 60.0},
       "Ground Blend": {"Height": 0.7}
     },
     "bare": {
@@ -78,20 +78,20 @@
     }
   },
   "palettes": {
-    "summer": {"label": "Summer Green", "colors": ["#a9c842", "#2c5a33", "#d0d65a", "#8a6448", "#3d2a2c"]},
-    "spring": {"label": "Fresh Spring", "colors": ["#c9e265", "#4d9140", "#f0ee8a", "#96715a", "#4a3431"]},
-    "golden": {"label": "Golden Autumn", "colors": ["#fbd23a", "#7c4e12", "#d98a1c", "#7a4a40", "#33202b"]},
-    "crimson": {"label": "Crimson Autumn", "colors": ["#ee5a2a", "#79182a", "#f59a2c", "#6d4640", "#2f1f29"]},
-    "blossom": {"label": "Cherry Blossom", "colors": ["#ffc6d6", "#c0567f", "#fff0f2", "#7d5550", "#3a2530"]},
-    "teal": {"label": "Fantasy Teal", "colors": ["#58d8b4", "#0f5563", "#a4f0c0", "#75607a", "#30274a"]},
-    "violet": {"label": "Fantasy Violet", "colors": ["#c79af5", "#4b2b8c", "#f3b2ec", "#6a6b8c", "#292849"]},
-    "conifer": {"label": "Deep Conifer", "colors": ["#6fa04a", "#173f35", "#98b04c", "#7a5443", "#32222a"]},
-    "larch": {"label": "Golden Larch", "colors": ["#f2b632", "#8c4a16", "#ffd75c", "#7d5545", "#34232a"]},
-    "frost": {"label": "Frost", "colors": ["#eef7fb", "#5f8fa6", "#ffffff", "#77707c", "#35344a"]},
-    "birch_green": {"label": "Birch Green", "colors": ["#b9d450", "#4a7a36", "#e2dd62", "#efe9dc", "#4a4144"]},
-    "birch_gold": {"label": "Birch Gold", "colors": ["#ffcf3a", "#a8641a", "#ffe57a", "#f1eadb", "#4a4044"]},
-    "savanna": {"label": "Savanna", "colors": ["#b6b545", "#4f5b2a", "#d8bd55", "#9a7455", "#47302b"]},
-    "ash": {"label": "Bleached Wood", "colors": ["#b5a890", "#5e5348", "#d0c4aa", "#b8a48c", "#5a4a48"]}
+    "summer": ["#a9c842", "#2c5a33", "#d0d65a", "#8a6448", "#3d2a2c"],
+    "spring": ["#c9e265", "#4d9140", "#f0ee8a", "#96715a", "#4a3431"],
+    "golden": ["#fbd23a", "#7c4e12", "#d98a1c", "#7a4a40", "#33202b"],
+    "crimson": ["#ee5a2a", "#79182a", "#f59a2c", "#6d4640", "#2f1f29"],
+    "blossom": ["#ffc6d6", "#c0567f", "#fff0f2", "#7d5550", "#3a2530"],
+    "teal": ["#58d8b4", "#0f5563", "#a4f0c0", "#75607a", "#30274a"],
+    "violet": ["#c79af5", "#4b2b8c", "#f3b2ec", "#6a6b8c", "#292849"],
+    "conifer": ["#6fa04a", "#173f35", "#98b04c", "#7a5443", "#32222a"],
+    "larch": ["#f2b632", "#8c4a16", "#ffd75c", "#7d5545", "#34232a"],
+    "frost": ["#eef7fb", "#5f8fa6", "#ffffff", "#77707c", "#35344a"],
+    "birch_green": ["#b9d450", "#4a7a36", "#e2dd62", "#efe9dc", "#4a4144"],
+    "birch_gold": ["#ffcf3a", "#a8641a", "#ffe57a", "#f1eadb", "#4a4044"],
+    "savanna": ["#b6b545", "#4f5b2a", "#d8bd55", "#9a7455", "#47302b"],
+    "ash": ["#b5a890", "#5e5348", "#d0c4aa", "#b8a48c", "#5a4a48"]
   },
   "trees": [
     {"id": "golden_giant", "label": "Golden Giant", "shape": "twin_crown", "palette": "golden", "seed": 4},

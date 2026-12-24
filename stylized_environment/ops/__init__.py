@@ -1,8 +1,8 @@
 import bpy
 
-from . import ground, paint, plant, trees
+from . import addon, ground, paint, plant, trees
 
-classes = (*ground.classes, *trees.classes, *paint.classes, *plant.classes)
+classes = (*ground.classes, *trees.classes, *paint.classes, *plant.classes, *addon.classes)
 
 
 def register():

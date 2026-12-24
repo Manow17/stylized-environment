@@ -14,16 +14,33 @@ BRUSHES = {
 }
 
 
+REFERENCE_SIZE = 20.0  # Grass and trees have their natural size on a ground this wide, in metres.
+
+
+def world_points(obj, mesh=None):
+    mesh = mesh or obj.data
+    points = np.empty(len(mesh.vertices) * 3, np.float32)
+    mesh.vertices.foreach_get("co", points)
+    matrix = np.array(obj.matrix_world)
+    return points.reshape(-1, 3) @ matrix[:3, :3].T + matrix[:3, 3]
+
+
+def area_scale(points):
+    """How big things should be on this surface, compared to the reference ground."""
+    width, depth = np.ptp(points[:, 0]), np.ptp(points[:, 1])
+    return float(np.sqrt(width * depth)) / REFERENCE_SIZE or 1.0
+
+
 class Surface:
     """A mesh object in world space that rays can hit."""
 
     def __init__(self, obj, mesh=None):
         self.obj = obj
         mesh = mesh or obj.data
-        points = np.empty(len(mesh.vertices) * 3, np.float32)
-        mesh.vertices.foreach_get("co", points)
-        matrix = np.array(obj.matrix_world)
-        self.points = points.reshape(-1, 3) @ matrix[:3, :3].T + matrix[:3, 3]
+        self.points = world_points(obj, mesh)
+        self.scale = area_scale(self.points)
+        width, depth, height = np.ptp(self.points, axis=0)
+        self.is_flat = height < min(width, depth) / 2  # A field or hills, not a building or a sky dome.
         self.bvh = BVHTree.FromPolygons(self.points.tolist(), [tuple(p.vertices) for p in mesh.polygons])
 
     def ray(self, origin, direction):
@@ -45,6 +62,16 @@ def scene_surfaces(context):
         if len((mesh or obj.data).polygons):
             surfaces.append(Surface(obj, mesh))
     return surfaces
+
+
+def surroundings(surfaces, hit):
+    """How big things should be at a hit: judged by its ground, or by the widest field below it."""
+    surface, location, _ = hit
+    if modifier.ground_modifier(surface.obj):
+        return surface.scale
+    down = Vector((0, 0, -1))
+    fields = [s.scale for s in surfaces if s.is_flat and (s is surface or s.ray(location, down))]
+    return max(fields, default=surface.scale)
 
 
 def cast(surfaces, origin, direction):

@@ -5,31 +5,34 @@ import random
 import bpy
 from bpy.props import EnumProperty, StringProperty
 
-from ..core import build, library, modifier, mood, thumbnail
-from ..core.surface import drop, scene_surfaces
+from ..core import build, library, modifier, mood, thumbnail, wind
+from ..core.surface import drop, scene_surfaces, surroundings
 from ..ui import previews
 from .ground import make_active
 
 
-def selected_trees(context):
-    trees = [o for o in context.selected_objects if modifier.tree_modifier(o)]
-    if not trees and modifier.tree_modifier(context.object):
-        trees = [context.object]
-    return trees
+def fitting_size(context, surfaces, hit):
+    """Tree size for a spot: what suits the area around it, times the chosen size."""
+    s = context.scene.stylized
+    return s.size * (surroundings(surfaces, hit) if s.auto_size and hit else 1.0)
 
 
-def place_tree(context, hit, location, scale=1.0):
+def place_tree(context, surfaces, hit, location=None, variation=1.0):
     """Add the chosen preset standing on a surface hit."""
-    surface = hit[0].obj if hit else None
-    return build.new_tree(
+    s = context.scene.stylized
+    tree = build.new_tree(
         context.collection,
-        context.scene.stylized.tree,
+        s.tree,
         hit[1] if hit else location,
-        surface,
+        hit[0].obj if hit else None,
         seed=random.randrange(1000),
         rotation=random.uniform(0, 6.2832),
-        scale=scale,
+        scale=fitting_size(context, surfaces, hit) * variation,
+        theme=s.tree_theme,
     )
+    tree["stz_variation"] = variation
+    wind.sync(context.scene, [tree])
+    return tree
 
 
 class TreeOperator:
@@ -37,7 +40,7 @@ class TreeOperator:
 
     @classmethod
     def poll(cls, context):
-        return bool(selected_trees(context))
+        return bool(modifier.selected_trees(context))
 
 
 class TreeAdd(bpy.types.Operator):
@@ -49,7 +52,8 @@ class TreeAdd(bpy.types.Operator):
 
     def execute(self, context):
         cursor = context.scene.cursor.location.copy()
-        make_active(context, place_tree(context, drop(scene_surfaces(context), cursor), cursor))
+        surfaces = scene_surfaces(context)
+        make_active(context, place_tree(context, surfaces, drop(surfaces, cursor), cursor))
         return {"FINISHED"}
 
 
@@ -60,23 +64,44 @@ class TreePreset(TreeOperator, bpy.types.Operator):
     bl_label = "Apply to Selected"
 
     def execute(self, context):
-        for tree in selected_trees(context):
+        for tree in modifier.selected_trees(context):
             seed = modifier.read(modifier.tree_modifier(tree), {"General"})["General"]["Seed"]
             build.apply_tree_preset(tree, context.scene.stylized.tree, seed)
         return {"FINISHED"}
 
 
-class TreePalette(TreeOperator, bpy.types.Operator):
-    """Swap the leaf and bark colours of the selected trees and keep their shape"""
+class TreeTheme(TreeOperator, bpy.types.Operator):
+    """Give the selected trees this theme's colours and keep their shape"""
 
-    bl_idname = "stylized.tree_palette"
-    bl_label = "Color Palette"
+    bl_idname = "stylized.tree_theme"
+    bl_label = "Tree Theme"
 
-    palette: EnumProperty(items=[(key, label, "") for key, (label, _) in library.palettes().items()])
+    theme: EnumProperty(items=library.tree_theme_items())
 
     def execute(self, context):
-        for tree in selected_trees(context):
-            modifier.write(modifier.tree_modifier(tree), library.palettes()[self.palette][1])
+        unknown = [t for t in modifier.selected_trees(context) if not build.theme_tree(t, self.theme)]
+        if unknown:
+            self.report({"WARNING"}, "Some trees no longer have a preset to take their original colours from")
+        return {"FINISHED"}
+
+
+class TreeAutoSize(TreeOperator, bpy.types.Operator):
+    """Size the selected trees to the area they stand on"""
+
+    bl_idname = "stylized.tree_auto_size"
+    bl_label = "Auto Size"
+
+    def execute(self, context):
+        surfaces, missed = scene_surfaces(context), 0
+        for tree in modifier.selected_trees(context):
+            hit = drop(surfaces, tree.matrix_world.translation)
+            if hit:
+                size = context.scene.stylized.size * surroundings(surfaces, hit)
+                build.resize(tree, size * tree.get("stz_variation", 1.0))
+            else:
+                missed += 1
+        if missed:
+            self.report({"WARNING"}, f"Nothing below {missed} of the trees")
         return {"FINISHED"}
 
 
@@ -87,7 +112,7 @@ class TreeReseed(TreeOperator, bpy.types.Operator):
     bl_label = "New Variation"
 
     def execute(self, context):
-        for tree in selected_trees(context):
+        for tree in modifier.selected_trees(context):
             modifier.write(modifier.tree_modifier(tree), {"General": {"Seed": random.randrange(1000)}})
         return {"FINISHED"}
 
@@ -100,7 +125,7 @@ class TreeDrop(TreeOperator, bpy.types.Operator):
 
     def execute(self, context):
         surfaces, missed = scene_surfaces(context), 0
-        for tree in selected_trees(context):
+        for tree in modifier.selected_trees(context):
             hit = drop(surfaces, tree.matrix_world.translation)
             if hit:
                 matrix = tree.matrix_world.copy()
@@ -179,4 +204,4 @@ class Mood(bpy.types.Operator):
         return {"FINISHED"}
 
 
-classes = (TreeAdd, TreePreset, TreePalette, TreeReseed, TreeDrop, PresetSave, PresetDelete, Mood)
+classes = (TreeAdd, TreePreset, TreeTheme, TreeAutoSize, TreeReseed, TreeDrop, PresetSave, PresetDelete, Mood)

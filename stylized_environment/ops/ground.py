@@ -4,8 +4,8 @@ import bmesh
 import bpy
 from bpy.props import EnumProperty
 
-from ..core import build, library, modifier
-from ..core.surface import Canvas
+from ..core import build, library, modifier, upgrade, wind
+from ..core.surface import Canvas, area_scale, world_points
 
 MAX_VERTICES = 400_000
 FILLS = {
@@ -20,11 +20,9 @@ def find_ground(context):
     """The active ground, or the only sensible one in the scene."""
     if modifier.ground_modifier(context.object):
         return context.object
-    tree = modifier.tree_modifier(context.object)
-    if tree:
-        ground = modifier.read(tree, {"Ground Blend"})["Ground Blend"]["Ground"]
-        if modifier.ground_modifier(ground):
-            return ground
+    ground = build.ground_of(context.object)
+    if modifier.ground_modifier(ground):
+        return ground
     return next((o for o in context.visible_objects if modifier.ground_modifier(o)), None)
 
 
@@ -34,6 +32,17 @@ def make_active(context, obj, select=True):
         other.select_set(False)
     obj.select_set(select)
     context.view_layer.objects.active = obj
+
+
+def fit_brush(context, ground):
+    context.scene.stylized.radius = area_scale(world_points(ground))
+
+
+def finish_ground(context, ground):
+    """Focus a new ground and give the brush a fitting size."""
+    fit_brush(context, ground)
+    wind.sync(context.scene, [ground])
+    make_active(context, ground, select=False)
 
 
 class GroundAdd(bpy.types.Operator):
@@ -48,7 +57,7 @@ class GroundAdd(bpy.types.Operator):
         ground = build.new_ground(
             context.collection, s.ground_size, s.detail, s.style, s.grass_everywhere, context.scene.cursor.location
         )
-        make_active(context, ground, select=False)
+        finish_ground(context, ground)
         return {"FINISHED"}
 
 
@@ -69,13 +78,14 @@ class GroundCover(bpy.types.Operator):
         if not obj.data.polygons:
             self.report({"ERROR"}, "This mesh has no faces to grow grass on")
             return {"CANCELLED"}
-        if not modifier.ground_modifier(obj):
+        if not upgrade.upgrade(obj) and not modifier.ground_modifier(obj):
             if len([o for o in bpy.data.objects if o.data == obj.data]) > 1:
                 obj.data = obj.data.copy()
-            if not self._refine(obj, s.detail):
+            build.apply_scale(obj)
+            if not self._refine(obj, s.detail * area_scale(world_points(obj))):
                 self.report({"WARNING"}, "Paint Detail is very fine for this mesh, so strokes will be softer")
         build.make_ground(obj, s.style, grass_everywhere=True)
-        make_active(context, obj, select=False)
+        finish_ground(context, obj)
         return {"FINISHED"}
 
     @staticmethod
@@ -124,22 +134,28 @@ class GroundFill(bpy.types.Operator):
         return {"FINISHED"}
 
 
+def styled_ground(context):
+    """The ground a theme applies to. None while a plain mesh is active, as that is about to be covered."""
+    obj = context.object
+    waiting = obj and obj.type == "MESH" and obj.select_get() and not modifier.tree_modifier(obj)
+    return modifier.ground_modifier(obj) and obj if waiting else find_ground(context)
+
+
 class GrassStyle(bpy.types.Operator):
-    """Recolour the ground and its grass with the chosen style"""
+    """Use this theme for new grounds, and recolour the current one"""
 
     bl_idname = "stylized.grass_style"
-    bl_label = "Apply Grass Style"
+    bl_label = "Grass Theme"
     bl_options = {"REGISTER", "UNDO"}
 
-    style: EnumProperty(items=[(key, label, "") for key, (label, _) in library.grass_styles().items()])
-
-    @classmethod
-    def poll(cls, context):
-        return find_ground(context)
+    style: EnumProperty(items=library.theme_items())
 
     def execute(self, context):
-        build.style_ground(find_ground(context), self.style)
         context.scene.stylized.style = self.style
+        ground = styled_ground(context)
+        if ground:
+            upgrade.upgrade(ground)
+            build.style_ground(ground, self.style)
         return {"FINISHED"}
 
 

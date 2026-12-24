@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 from ..core import names
 from .foliage import build_crown
-from .shared import GOLDEN_ANGLE, own_transform
+from .shared import GOLDEN_ANGLE, own_transform, wind_inputs
 
 CROWN_SHAPES = {"Round": 0.0, "Cone": 1.0, "Column": 2.0, "Umbrella": 3.0}
 LEAF_SHAPES = {"Oval": 0.0, "Pointed": 1.0, "Round": 2.0, "Willow": 3.0, "Needle": 4.0}
@@ -44,7 +44,7 @@ def build(g, bark_material, leaf_material):
     crown = build_crown(g, p, skeleton, own, blend)
     crown = g.switch(p.foliage["show"], None, crown)
     result = g.join(wood, crown)
-    g.output(g.node("GeometryNodeRemoveAttribute", result, pattern_mode="Wildcard", name="_*").out)
+    g.output(g.forget(result, "_*"))
 
 
 def _interface(g, bark_material, leaf_material):
@@ -103,8 +103,8 @@ def _interface(g, bark_material, leaf_material):
     with g.panel("Leaves"):
         leaves = dict(
             shape=g.menu("Shape", LEAF_SHAPES),
-            density=g.float("Density", 55.0, 0.0, 600.0, "Leaf sprigs per square metre of crown"),
-            size=g.float("Size", 0.2, 0.01, 5.0, subtype="DISTANCE"),
+            density=g.float("Density", 34.0, 0.0, 600.0, "Leaf sprigs per square metre of crown"),
+            size=g.float("Size", 0.25, 0.01, 5.0, subtype="DISTANCE"),
             size_random=g.float("Size Random", 0.45, 0.0, 1.0, subtype="FACTOR"),
             droop=g.float("Droop", 0.15, -1.0, 2.0, "Let leaves hang down"),
             fluff=g.float("Fluff", 0.35, 0.0, 3.0, "Push some leaves out of the crown for a ragged outline"),
@@ -127,11 +127,7 @@ def _interface(g, bark_material, leaf_material):
             height=g.float("Height", 1.3, 0.0, 20.0, "How far the ground colour climbs up", "DISTANCE"),
             strength=g.float("Strength", 0.85, 0.0, 1.0, subtype="FACTOR"),
         )
-    with g.panel("Wind"):
-        wind = dict(
-            strength=g.float("Strength", 0.25, 0.0, 3.0),
-            speed=g.float("Speed", 1.0, 0.0, 10.0),
-        )
+    wind = wind_inputs(g)
     with g.panel("Materials"):
         materials = dict(
             bark=g.material("Bark Material", bark_material),
@@ -297,6 +293,7 @@ class GroundBlend:
         ground = g.node("GeometryNodeObjectInfo", inputs["ground"])
         inverse = g.node("FunctionNodeInvertMatrix", ground["Transform"])["Matrix"]
         self.surface = ground["Geometry"]
+        self.ground, self.own = ground, own
         self.to_ground = g.node("FunctionNodeMatrixMultiply", inverse, own["Transform"]).out
 
     def sample(self, position):
@@ -307,7 +304,10 @@ class GroundBlend:
         spot = self._nearest(g.position, "FLOAT_VECTOR", point)
         painted = g.node("FunctionNodeSeparateColor", color["Value"])["Alpha"]
         tone = g.mix(self.inputs["fallback"], color["Value"], painted)
-        height = g.length(point - spot["Value"])
+        # Measure in the world and divide by the tree's own size, so the fade grows with the tree.
+        below = g.node("FunctionNodeTransformPoint", spot["Value"], self.ground["Transform"]).out
+        here = g.node("FunctionNodeTransformPoint", position, self.own["Transform"]).out
+        height = g.length(here - below) / g.max(g.xyz(self.own["Scale"])[2], 0.000001)
         fade = g.clamp(1.0 - height / g.max(self.inputs["height"], 0.001)) * self.inputs["strength"]
         amount = g.switch(spot["Is Valid"], 0.0, fade, "FLOAT")
         return tone, amount

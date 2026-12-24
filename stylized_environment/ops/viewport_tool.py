@@ -27,6 +27,9 @@ class ViewportTool:
         """React to an event over the viewport. Return True when it was used."""
         return False
 
+    def stop(self):
+        """Clean up. Also called when the tool gets interrupted."""
+
     def draw_view(self, context):
         """Draw in 3D space."""
 
@@ -81,6 +84,7 @@ class ViewportTool:
         for handler in self.handlers:
             bpy.types.SpaceView3D.draw_handler_remove(handler, "WINDOW")
         self.handlers = []
+        self.stop()
         if ViewportTool.running is self:
             ViewportTool.running = None
         self.area.tag_redraw()
@@ -125,7 +129,7 @@ class ViewportTool:
 
     def draw_circle(self, location, normal, radius, color, width=2.5):
         turn = Vector((0, 0, 1)).rotation_difference(normal).to_matrix().to_4x4()
-        matrix = Matrix.Translation(location + normal * 0.03) @ turn
+        matrix = Matrix.Translation(location + normal * radius * 0.03) @ turn
         steps = 64
         points = [matrix @ (Matrix.Rotation(6.28319 * i / steps, 4, "Z") @ Vector((radius, 0, 0))) for i in range(steps + 1)]
         shader = gpu.shader.from_builtin("POLYLINE_UNIFORM_COLOR")

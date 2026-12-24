@@ -3,6 +3,7 @@
 from .names import GROUND_GROUP, TREE_GROUP
 
 HIDDEN_TYPES = {"NodeSocketGeometry"}
+TIME = "Time"  # Driven by the wind switch, not by hand.
 
 
 def find(obj, group_name):
@@ -30,6 +31,11 @@ def sockets(modifier):
             yield item.parent.name, item
 
 
+def selected_trees(context):
+    trees = [obj for obj in context.selected_objects if tree_modifier(obj)]
+    return trees or [obj for obj in [context.object] if tree_modifier(obj)]
+
+
 def slot(modifier, socket):
     """The RNA struct whose `value` holds an input. Use it with `layout.prop`."""
     return getattr(modifier.properties.inputs, socket.identifier)
@@ -41,6 +47,13 @@ def write(modifier, values):
         if value is not None:
             slot(modifier, socket).value = value
     modifier.id_data.update_tag()
+
+
+def defaults(modifier):
+    values = {}
+    for panel, socket in sockets(modifier):
+        values.setdefault(panel, {})[socket.name] = socket.default_value
+    return values
 
 
 def read(modifier, panels=None):

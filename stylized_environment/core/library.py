@@ -1,14 +1,16 @@
-"""Presets: tree shapes, colour palettes and grass styles, plus the user's own trees."""
+"""Presets: trees, themes for grass and trees, plus the user's own trees."""
 
 import json
 from functools import lru_cache
 from pathlib import Path
+from typing import NamedTuple
 
 import bpy
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 THUMBNAILS = DATA / "thumbnails"
-PALETTE_SLOTS = ("Leaf Light", "Leaf Dark", "Leaf Accent", "Bark Light", "Bark Dark")
+LEAF_SLOTS = ("Leaf Light", "Leaf Dark", "Leaf Accent")
+BARK_SLOTS = ("Bark Light", "Bark Dark")
 EXTENSION = __package__.rpartition(".")[0]
 
 
@@ -34,19 +36,46 @@ def _shipped():
     return json.loads((DATA / "trees.json").read_text(encoding="utf-8"))
 
 
+class Theme(NamedTuple):
+    """One look for a whole scene: ground inputs plus matching tree colours."""
+
+    label: str
+    swatch: tuple  # Leaf and grass colour as '#rrggbb', for icons.
+    ground: dict
+    leaves: list  # A few (light, dark, accent) sets, so a forest is not all one colour.
+    bark: tuple
+
+
 @lru_cache
-def grass_styles():
-    """{id: (label, modifier inputs)}"""
-    styles = json.loads((DATA / "grass.json").read_text(encoding="utf-8"))
-    return {key: (style.pop("label"), _decode(style)) for key, style in styles.items()}
-
-
-def palettes():
-    """{id: (label, colour inputs)}"""
+def themes():
+    """{id: Theme}"""
+    data = json.loads((DATA / "themes.json").read_text(encoding="utf-8"))
     return {
-        key: (p["label"], {"Colors": dict(zip(PALETTE_SLOTS, map(to_linear, p["colors"])))})
-        for key, p in _shipped()["palettes"].items()
+        key: Theme(
+            theme["label"],
+            (theme["leaves"][0][0], theme["grass"]["Color"]),
+            _decode({"Grass Color": theme["grass"], "Ground": theme["ground"]}),
+            [tuple(map(to_linear, leaves)) for leaves in theme["leaves"]],
+            tuple(map(to_linear, theme["bark"])),
+        )
+        for key, theme in data.items()
     }
+
+
+def theme_items():
+    return [(key, theme.label, "") for key, theme in themes().items()]
+
+
+def tree_theme_items():
+    return [
+        ("ORIGINAL", "Original Colors", "The preset's own colours"),
+        ("MATCH", "Match Ground", "Always the same theme as the ground below"),
+        *theme_items(),
+    ]
+
+
+def _palette(colors):
+    return dict(zip(LEAF_SLOTS + BARK_SLOTS, map(to_linear, colors)))
 
 
 def user_folder(create=False):
@@ -63,11 +92,10 @@ def user_folder(create=False):
 def trees():
     """{id: (label, modifier inputs)} for shipped and saved trees."""
     data, result = _shipped(), {}
-    colors = palettes()
     for tree in data["trees"]:
         inputs = {panel: dict(values) for panel, values in data["shapes"][tree["shape"]].items()}
         inputs["General"] = {"Seed": tree["seed"]}
-        inputs.setdefault("Colors", {}).update(colors[tree["palette"]][1]["Colors"])
+        inputs.setdefault("Colors", {}).update(_palette(data["palettes"][tree["palette"]]))
         result[tree["id"]] = (tree["label"], inputs)
     folder = user_folder()
     for path in sorted(folder.glob("*.json")) if folder.is_dir() else ():

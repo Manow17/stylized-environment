@@ -12,6 +12,15 @@ def masks(g, position, grass, path):
     return grass, path
 
 
+def wind_inputs(g):
+    with g.panel("Wind"):
+        return dict(
+            strength=g.float("Strength", 0.25, 0.0, 3.0),
+            speed=g.float("Speed", 1.0, 0.0, 10.0),
+            time=g.float("Time", 0.0, -100000.0, 100000.0, "Driven by the timeline while wind is animated"),
+        )
+
+
 def own_transform(g):
     """The modified object's own world transform."""
     return g.node("GeometryNodeObjectInfo", g.node("GeometryNodeSelfObject"))
@@ -34,9 +43,13 @@ def aim(g, direction, spin):
     return g.node("FunctionNodeRotateRotation", aimed, turn, rotation_space="LOCAL").out
 
 
-def wind_push(g, position, strength, speed):
-    """A soft, travelling gust as a horizontal offset."""
-    time = g.node("GeometryNodeInputSceneTime")["Seconds"]
+def wind_push(g, position, wind):
+    """A soft, travelling gust as a horizontal offset.
+
+    Time is a plain input. It only gets a driver when wind is animated, because
+    a scene time node would recalculate everything on every frame.
+    """
+    strength, speed, time = wind["strength"], wind["speed"], wind["time"]
     gust = g.noise(position + g.vec(time * speed * -1.6), 0.35, 1.0, w=time * speed * 0.4)["Factor"]
     flutter = g.noise(position, 2.5, 0.0, w=time * speed * 1.5)["Factor"] - 0.5
     return g.vec(1.0, 0.35, 0.0) * ((gust - 0.35) * 1.6 + flutter * 0.5) * strength

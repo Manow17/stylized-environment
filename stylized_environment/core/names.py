@@ -1,11 +1,12 @@
 """Every name shared between Python, geometry nodes and shaders."""
 
 # Raise these when the nodes change, so existing scenes can tell old from new.
-GROUND_VERSION = 2
-TREE_VERSION = 1
+GROUND_VERSION = 3
+TREE_VERSION = 2
 
 GROUND_GROUP = "Stylized Ground"
 TREE_GROUP = "Stylized Tree"
+VERSIONS = {GROUND_GROUP: GROUND_VERSION, TREE_GROUP: TREE_VERSION}
 
 GROUND_MATERIAL = "Stylized Ground"
 GRASS_MATERIAL = "Stylized Grass"
@@ -19,6 +20,7 @@ TINT = "stz_tint"
 
 # Written by the ground nodes. Trees sample SURFACE to blend into the ground.
 SURFACE = "stz_surface"
+COORD = "stz_coord"
 COL_GRASS = "stz_col_grass"
 COL_SOIL = "stz_col_soil"
 COL_PATH = "stz_col_path"

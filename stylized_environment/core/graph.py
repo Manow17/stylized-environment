@@ -353,6 +353,22 @@ class Graph:
             self._connect(geometry, node.inputs[0])
         return NodeRef(self, node).out
 
+    def forget(self, geometry, *patterns):
+        """Drop attributes by wildcard."""
+        for pattern in patterns:
+            geometry = self.node("GeometryNodeRemoveAttribute", geometry, pattern_mode="Wildcard", name=pattern).out
+        return geometry
+
+    def pack(self, instances, *patterns):
+        """Merge thousands of instances into one mesh, held by a single instance.
+
+        Blender walks over every instance on every redraw, so this is what keeps
+        the viewport fast. Staying an instance keeps it out of the object's own
+        mesh, which trees and brushes look up.
+        """
+        merged = self.node("GeometryNodeRealizeInstances", self.forget(instances, "_*", *patterns))
+        return self.node("GeometryNodeGeometryToInstance", merged).out
+
     def switch(self, condition, off, on, kind="GEOMETRY"):
         return self.node("GeometryNodeSwitch", condition, off, on, input_type=kind).out
 

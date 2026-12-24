@@ -1,0 +1,65 @@
+{
+  "golden": {
+    "label": "Golden Field",
+    "grass": {"Color": "#c79a2e", "Tip Color": "#fbe07a", "Patch Color": "#d9ab3c"},
+    "ground": {"Soil Color": "#8a6a3e", "Path Color": "#7a553a"},
+    "leaves": [["#fbd23a", "#7c4e12", "#d98a1c"], ["#ffb52e", "#8a3f14", "#ffd968"], ["#e8d25a", "#6b5a1c", "#f2a83a"]],
+    "bark": ["#7a4a40", "#33202b"]
+  },
+  "meadow": {
+    "label": "Green Meadow",
+    "grass": {"Color": "#5f8f2f", "Tip Color": "#bcd85a", "Patch Color": "#87a636"},
+    "ground": {"Soil Color": "#77603f", "Path Color": "#6f4e38"},
+    "leaves": [["#a9c842", "#2c5a33", "#d0d65a"], ["#c9e265", "#4d9140", "#f0ee8a"], ["#7fb848", "#1f4f3a", "#a9c842"]],
+    "bark": ["#8a6448", "#3d2a2c"]
+  },
+  "forest": {
+    "label": "Deep Forest",
+    "grass": {"Color": "#2f6b3c", "Tip Color": "#7db356", "Patch Color": "#3f7f4c"},
+    "ground": {"Soil Color": "#4f4434", "Path Color": "#4e3a30"},
+    "leaves": [["#6fa04a", "#173f35", "#98b04c"], ["#4f8f5a", "#123a3a", "#7fb06a"], ["#86a83e", "#24472a", "#b3bf52"]],
+    "bark": ["#6b4c40", "#2b1f28"]
+  },
+  "autumn": {
+    "label": "Autumn Rust",
+    "grass": {"Color": "#a8582a", "Tip Color": "#eda04c", "Patch Color": "#c98a34"},
+    "ground": {"Soil Color": "#74503a", "Path Color": "#5f4033"},
+    "leaves": [["#ee5a2a", "#79182a", "#f59a2c"], ["#f28f2c", "#8a3018", "#ffd05a"], ["#d8432e", "#5e1430", "#f0762c"]],
+    "bark": ["#6d4640", "#2f1f29"]
+  },
+  "teal": {
+    "label": "Fantasy Teal",
+    "grass": {"Color": "#1f7a78", "Tip Color": "#7fe6c4", "Patch Color": "#3a6fa0"},
+    "ground": {"Soil Color": "#4b4a5c", "Path Color": "#4d4152"},
+    "leaves": [["#58d8b4", "#0f5563", "#a4f0c0"], ["#48ccc4", "#0d4a5e", "#8eeadb"], ["#7eeabf", "#176b68", "#b8f5d0"]],
+    "bark": ["#75607a", "#30274a"]
+  },
+  "violet": {
+    "label": "Fantasy Violet",
+    "grass": {"Color": "#6d4aa8", "Tip Color": "#d3a8f7", "Patch Color": "#8a4fa0"},
+    "ground": {"Soil Color": "#51456b", "Path Color": "#4a3a58"},
+    "leaves": [["#c79af5", "#4b2b8c", "#f3b2ec"], ["#d99bf0", "#5f2a90", "#f6c4f4"], ["#b190f2", "#40298a", "#d9b8fb"]],
+    "bark": ["#6a6b8c", "#292849"]
+  },
+  "frost": {
+    "label": "Frosty",
+    "grass": {"Color": "#9dbccb", "Tip Color": "#f4fbff", "Patch Color": "#c3d6e6"},
+    "ground": {"Soil Color": "#c9d6de", "Path Color": "#8b8078"},
+    "leaves": [["#eef7fb", "#5f8fa6", "#ffffff"], ["#d3e8f2", "#4d7394", "#f7fcff"], ["#dfeee6", "#5b8f8c", "#ffffff"]],
+    "bark": ["#77707c", "#35344a"]
+  },
+  "blossom": {
+    "label": "Pink Haze",
+    "grass": {"Color": "#b0607c", "Tip Color": "#ffc4d2", "Patch Color": "#9b7f4c"},
+    "ground": {"Soil Color": "#7c5a56", "Path Color": "#69494a"},
+    "leaves": [["#ffc6d6", "#c0567f", "#fff0f2"], ["#ff9fbc", "#9c3866", "#ffd9e2"], ["#ffd3da", "#cb6a85", "#fff4f4"]],
+    "bark": ["#7d5550", "#3a2530"]
+  },
+  "savanna": {
+    "label": "Savanna",
+    "grass": {"Color": "#a89a4a", "Tip Color": "#e6d88a", "Patch Color": "#8f8a3e"},
+    "ground": {"Soil Color": "#a57a4c", "Path Color": "#94663f"},
+    "leaves": [["#b6b545", "#4f5b2a", "#d8bd55"], ["#cfc060", "#6b6a2c", "#e8d488"], ["#98a844", "#3f5530", "#c4b850"]],
+    "bark": ["#9a7455", "#47302b"]
+  }
+}

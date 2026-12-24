@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "stylized_environment"
-version = "1.1.0"
+version = "1.2.0"
 name = "Stylized Environment"
 tagline = "Paint stylized grass and paths, plant painterly trees"
 maintainer = "Manow"
@@ -12,6 +12,7 @@ blender_version_min = "5.3.0"
 license = ["SPDX:MIT"]
 
 [permissions]
+network = "Update the addon from GitHub when you press the button"
 files = "Load presets and save your own tree presets"
 
 [build]

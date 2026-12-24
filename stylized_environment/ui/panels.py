@@ -2,11 +2,13 @@
 
 import bpy
 
-from ..core import library, modifier, mood
+from ..core import build, library, modifier, mood, update, upgrade
 from ..core.surface import BRUSHES
-from ..ops.ground import find_ground
+from ..ops.ground import find_ground, styled_ground
 from ..ops.viewport_tool import ViewportTool
+from . import previews
 
+VERSION = update.installed()
 BRUSH_ICONS = {"GRASS": "OUTLINER_OB_CURVES", "PATH": "MOD_DYNAMICPAINT", "ERASE": "TRASH", "COLOR": "BRUSHES_ALL"}
 
 
@@ -15,8 +17,10 @@ def draw_inputs(layout, node_modifier, panel):
     column = layout.column()
     column.use_property_split = True
     column.use_property_decorate = False
+    if panel == "Wind":
+        column.prop(bpy.context.scene.stylized, "wind")
     for name, socket in modifier.sockets(node_modifier):
-        if name == panel:
+        if name == panel and socket.name != modifier.TIME:
             column.prop(modifier.slot(node_modifier, socket), "value", text=socket.name)
 
 
@@ -26,6 +30,15 @@ def draw_sections(layout, node_modifier, panels, prefix, opened=()):
         header.label(text=panel)
         if body:
             draw_inputs(body, node_modifier, panel)
+
+
+def draw_themes(layout, operator, prop, items, active):
+    """A grid of theme buttons with colour swatches."""
+    grid = layout.grid_flow(columns=2, even_columns=True, align=True, row_major=True)
+    icons = {"ORIGINAL": {"icon": "LOOP_BACK"}, "MATCH": {"icon": "EYEDROPPER"}}
+    for key, label, _ in items:
+        picture = icons.get(key) or {"icon_value": previews.theme_icon(key)}
+        setattr(grid.operator(operator, text=label, depress=key == active, **picture), prop, key)
 
 
 class StylizedPanel:
@@ -40,7 +53,13 @@ class GroundPanel(StylizedPanel, bpy.types.Panel):
 
     def draw(self, context):
         layout, s = self.layout, context.scene.stylized
-        layout.prop(s, "style", text="")
+        if upgrade.needed():
+            box = layout.box()
+            box.label(text="Made with an older version", icon="INFO")
+            box.operator("stylized.scene_upgrade", icon="FILE_REFRESH")
+        ground = styled_ground(context)
+        active = ground.get("stz_theme") if ground else s.style
+        draw_themes(layout, "stylized.grass_style", "style", library.theme_items(), active)
         cover = layout.row()
         cover.scale_y = 1.6
         cover.operator("stylized.ground_cover", icon="OUTLINER_OB_CURVES")
@@ -90,7 +109,6 @@ class GrassPanel(StylizedPanel, bpy.types.Panel):
 
     def draw(self, context):
         layout = self.layout
-        layout.operator_menu_enum("stylized.grass_style", "style", text="Change Style", icon="COLOR")
         ground = modifier.ground_modifier(find_ground(context))
         panels = ("Grass", "Grass Color", "Ground", "Wind")
         draw_sections(layout, ground, panels, "ground", opened=("Grass", "Grass Color"))
@@ -113,7 +131,11 @@ class TreePanel(StylizedPanel, bpy.types.Panel):
         planting = tool is not None and tool.bl_idname == "STYLIZED_OT_plant"
         column.operator("stylized.plant", icon="OUTLINER_OB_FORCE_FIELD", depress=planting)
         column.operator("stylized.tree_add", icon="ADD")
+        layout.prop(s, "tree_theme")
         column = layout.column(align=True)
+        row = column.row(align=True)
+        row.prop(s, "auto_size", toggle=True)
+        row.prop(s, "size")
         column.prop(s, "spacing")
         column.prop(s, "size_random")
 
@@ -127,11 +149,16 @@ class TreeSettingsPanel(StylizedPanel, bpy.types.Panel):
         return modifier.tree_modifier(context.object)
 
     def draw(self, context):
-        layout = self.layout
+        layout, tree = self.layout, context.object
+        row = layout.split(factor=0.62, align=True)
+        row.scale_y = 1.4
+        row.prop(context.scene.stylized, "selected_size", text="Size XYZ")
+        row.operator("stylized.tree_auto_size", icon="FULLSCREEN_ENTER")
+        theme = tree.get("stz_theme", build.ORIGINAL)
+        draw_themes(layout, "stylized.tree_theme", "theme", library.tree_theme_items(), theme)
         # The outline wraps every leaf, which hides the colours being edited.
         layout.prop(context.space_data.overlay, "show_outline_selected", text="Selection Outline")
         column = layout.column(align=True)
-        column.operator_menu_enum("stylized.tree_palette", "palette", icon="COLOR")
         column.operator("stylized.tree_preset", icon="PRESET")
         row = column.row(align=True)
         row.operator("stylized.tree_reseed", icon="FILE_REFRESH")
@@ -140,20 +167,31 @@ class TreeSettingsPanel(StylizedPanel, bpy.types.Panel):
         panels = (
             "General", "Colors", "Trunk", "Branches", "Secondary Branches", "Foliage", "Leaves", "Ground Blend", "Wind"
         )
-        draw_sections(layout, modifier.tree_modifier(context.object), panels, "tree", opened=("Colors", "Trunk"))
+        draw_sections(layout, modifier.tree_modifier(tree), panels, "tree")
 
 
 class MoodPanel(StylizedPanel, bpy.types.Panel):
     bl_idname = "STYLIZED_PT_mood"
-    bl_label = "Lighting Mood"
+    bl_label = "Mood and Wind"
 
-    def draw(self, _context):
+    def draw(self, context):
         column = self.layout.column(align=True)
         for key, settings in mood.MOODS.items():
             column.operator("stylized.mood", text=settings["label"]).mood = key
+        self.layout.prop(context.scene.stylized, "wind")
 
 
-classes = (GroundPanel, PaintPanel, GrassPanel, TreePanel, TreeSettingsPanel, MoodPanel)
+class AddonPanel(StylizedPanel, bpy.types.Panel):
+    bl_idname = "STYLIZED_PT_addon"
+    bl_label = "Addon"
+
+    def draw(self, _context):
+        row = self.layout.row()
+        row.label(text=f"Version {VERSION}")
+        row.operator("stylized.update", icon="IMPORT")
+
+
+classes = (GroundPanel, PaintPanel, GrassPanel, TreePanel, TreeSettingsPanel, MoodPanel, AddonPanel)
 
 
 def register():

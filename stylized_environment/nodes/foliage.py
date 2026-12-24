@@ -46,7 +46,7 @@ def _hull(g, p, skeleton):
         size = g.attr("_size") * f["size"] * (1.0 - f["size_random"] * g.random(0.0, 0.8, g.index, seed + 20))
 
         # Squash space, melt spheres, then stretch back: that gives flat or tall clumps.
-        voxel = g.max(f["size"] * 0.17, 0.03)
+        voxel = g.max(f["size"] * 0.23, 0.03)
         clumps = g.move(clumps, position=g.position / g.vec(1.0, 1.0, f["flatten"]))
         grid = g.node("GeometryNodePointsToSDFGrid", clumps, radius=g.max(size, voxel * 1.6), voxel_size=voxel)
         grid = g.node("GeometryNodeSDFGridMean", grid, width=1, iterations=f["melt"])
@@ -89,10 +89,10 @@ def _scatter_leaves(g, p, hull, own, blend):
         push = g.random(-0.4, 1.0, index, seed + 2) * leaf["fluff"] * leaf["size"]
         points = g.move(points, offset=normal * push)
         messy = g.random((-0.4, -0.4, -0.4), (0.4, 0.4, 0.4), index, seed + 3)
-        gust = wind_push(g, g.position, p.wind["strength"], p.wind["speed"])
+        gust = wind_push(g, g.position, p.wind)
         heading = g.normalize(normal + messy + gust - g.vec(z=leaf["droop"]))
         size = leaf["size"] * (1.0 - leaf["size_random"] * g.random(0.0, 1.0, index, seed + 4))
-        return g.node(
+        leaves = g.node(
             "GeometryNodeInstanceOnPoints",
             points,
             instance=_sprigs(g, p),
@@ -100,7 +100,8 @@ def _scatter_leaves(g, p, hull, own, blend):
             instance_index=g.random(0.0, SPRIG_VARIANTS - 0.01, index, seed + 5) // 1.0,
             rotation=aim(g, heading, g.random(0.0, TAU, index, seed + 6)),
             scale=size,
-        ).out
+        )
+        return g.pack(leaves)
 
 
 def _core(g, p, hull, own, blend):
@@ -123,7 +124,7 @@ def _sprigs(g, p):
         softness = g.pick(shape, 0.85, 1.25, 0.55, 0.9, 0.6)
 
         leaves = g.store(g.node("GeometryNodePoints", SPRIG_LEAVES * SPRIG_VARIANTS), "_id", g.index)
-        strips = g.node("GeometryNodeInstanceOnPoints", leaves, instance=blade_strip(g, 5))
+        strips = g.node("GeometryNodeInstanceOnPoints", leaves, instance=blade_strip(g, 4))
         strips = g.node("GeometryNodeRealizeInstances", strips).out
 
         i = g.attr("_id")
@@ -139,6 +140,6 @@ def _sprigs(g, p):
 
         strips = g.store(strips, names.ALONG, along)
         strips = g.store(strips, names.VARY, g.random(-1.0, 1.0, i, 24))
-        strips = g.move(strips, position=shape)
+        strips = g.node("GeometryNodeMergeByDistance", g.move(strips, position=shape), distance=0.00001).out
         strips = g.node("GeometryNodeSetMaterial", strips, material=p.materials["leaf"]).out
         return g.node("GeometryNodeSplitToInstances", strips, group_id=g.attr("_id") // SPRIG_LEAVES)["Instances"]

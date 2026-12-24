@@ -3,6 +3,7 @@
 import bpy
 from bpy.props import EnumProperty
 
+from ..core.build import FrozenGround
 from ..core.surface import BRUSHES, Canvas
 from .ground import find_ground
 from .viewport_tool import ViewportTool
@@ -34,8 +35,15 @@ class Paint(ViewportTool, bpy.types.Operator):
         ground = find_ground(context)
         ground.select_set(False)
         self.canvas = Canvas(ground)
-        self.last = None
+        self.last = self.frozen = None
         return True
+
+    def stop(self):
+        """End the current stroke."""
+        self.last = None
+        if self.frozen:
+            self.frozen.release()
+            self.frozen = None
 
     def handle(self, context, event):
         s = context.scene.stylized
@@ -45,12 +53,13 @@ class Paint(ViewportTool, bpy.types.Operator):
                 self._stroke(s, event)
             return bool(self.last)
         if event.type == "LEFTMOUSE" and not event.alt:
+            self.stop()
             if event.value == "RELEASE":
-                self.last = None
                 return True
             self.hit = self.canvas.ray(*self.mouse_ray())
             if self.hit:
                 self.canvas.remember()
+                self.frozen = FrozenGround(self.canvas.obj)
                 self.last = self.hit[0]
                 self._stroke(s, event)
             return True

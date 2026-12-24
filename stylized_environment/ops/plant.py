@@ -10,7 +10,7 @@ from gpu_extras.batch import batch_for_shader
 from ..core import library
 from ..core.surface import cast, scene_surfaces
 from ..ui import previews
-from .trees import place_tree
+from .trees import fitting_size, place_tree
 from .viewport_tool import ViewportTool
 
 GREEN = (0.55, 0.9, 0.4)
@@ -91,7 +91,7 @@ class Plant(ViewportTool, bpy.types.Operator):
         if event.type == "MOUSEMOVE":
             self.over_bar, self.hovered = self.bar.pick(self.visible_span(), self.mouse)
             self.hit = None if self.over_bar else cast(self.surfaces, *self.mouse_ray())
-            if self.last and self.hit and (self.hit[1] - self.last).length >= s.spacing:
+            if self.last and self.hit and (self.hit[1] - self.last).length >= self._spacing(context):
                 self._plant(context)
             return bool(self.last)
         if event.type == "LEFTMOUSE" and not event.alt:
@@ -116,16 +116,21 @@ class Plant(ViewportTool, bpy.types.Operator):
             return True
         return False
 
+    def _spacing(self, context):
+        """Bigger trees need more room."""
+        return context.scene.stylized.spacing * fitting_size(context, self.surfaces, self.hit)
+
     def _plant(self, context):
         spread = context.scene.stylized.size_random
-        tree = place_tree(context, self.hit, None, random.uniform(1 - spread, 1 + spread))
-        self.planted.append(tree)
+        variation = random.uniform(1 - spread, 1 + spread)
+        self.planted.append(place_tree(context, self.surfaces, self.hit, variation=variation))
         self.last = self.hit[1]
 
     def draw_view(self, context):
         if self.hit:
-            self.draw_circle(self.hit[1], self.hit[2], context.scene.stylized.spacing / 2, GREEN)
-            self.draw_circle(self.hit[1], self.hit[2], 0.12, GREEN)
+            radius = self._spacing(context) / 2
+            self.draw_circle(self.hit[1], self.hit[2], radius, GREEN)
+            self.draw_circle(self.hit[1], self.hit[2], radius * 0.06, GREEN)
 
     def draw_screen(self, context):
         chosen = context.scene.stylized.tree
