@@ -17,25 +17,33 @@ def _mesh(g, name, output="Color"):
     return g.node("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name=name)[output]
 
 
-def _foliage(g, color, translucency):
-    """Soft, thin surface lit by the big shape's normal instead of its own."""
+def _foliage(g, color, translucency, casts_shadow=True):
+    """Soft, thin surface lit by the big shape's normal instead of its own.
+
+    Grass casts no shadow: blades shading each other turn flat colour into noise.
+    """
     normal = g.normalize(_attr(g, names.SHADE_NORMAL, "Vector"))
     front = g.node("ShaderNodeBsdfDiffuse", color=color, normal=normal)
     back = g.node("ShaderNodeBsdfTranslucent", color=color, normal=normal)
     shader = g.node("ShaderNodeMixShader", translucency, front, back)
+    if not casts_shadow:
+        is_shadow = g.node("ShaderNodeLightPath")["Is Shadow Ray"]
+        shader = g.node("ShaderNodeMixShader", is_shadow, shader, g.node("ShaderNodeBsdfTransparent"))
     g.node("ShaderNodeOutputMaterial", surface=shader)
 
 
 def build_grass(g):
     along = _mesh(g, names.ALONG, "Factor")
-    root = g.scale_color(_attr(g, names.ROOT_COLOR), 0.72)
-    color = g.mix(root, _attr(g, names.TIP_COLOR), g.smooth(along, 0.0, 0.95))
-    _foliage(g, color, 0.3)
+    root = _attr(g, names.ROOT_COLOR)
+    color = g.mix(g.scale_color(root, 0.6), root, g.smooth(along, 0.0, 0.45))
+    color = g.mix(color, _attr(g, names.TIP_COLOR), g.smooth(along, 0.3, 1.0) * 0.75)
+    color = g.scale_color(color, 1.0 + _mesh(g, names.VARY, "Factor") * 0.07)
+    _foliage(g, color, 0.3, casts_shadow=False)
 
 
 def build_leaves(g):
     along = _mesh(g, names.ALONG, "Factor")
-    vary = _mesh(g, names.LEAF_VARY, "Factor")
+    vary = _mesh(g, names.VARY, "Factor")
     color = g.scale_color(_attr(g, names.LEAF_COLOR), 0.8 + along * 0.2 + vary * 0.25)
     _foliage(g, color, 0.25)
 

@@ -14,26 +14,26 @@ PREBUILT = Path(__file__).resolve().parent.parent / "data" / "nodes.blend"
 
 
 def grass_material():
-    return ensure_material(names.GRASS_MATERIAL, materials.build_grass, names.GROUP_VERSION)
+    return ensure_material(names.GRASS_MATERIAL, materials.build_grass, names.GROUND_VERSION)
 
 
 def ground_material():
-    return ensure_material(names.GROUND_MATERIAL, materials.build_ground, names.GROUP_VERSION)
+    return ensure_material(names.GROUND_MATERIAL, materials.build_ground, names.GROUND_VERSION)
 
 
 def bark_material():
-    return ensure_material(names.BARK_MATERIAL, materials.build_bark, names.GROUP_VERSION)
+    return ensure_material(names.BARK_MATERIAL, materials.build_bark, names.TREE_VERSION)
 
 
 def leaf_material():
-    return ensure_material(names.LEAF_MATERIAL, materials.build_leaves, names.GROUP_VERSION)
+    return ensure_material(names.LEAF_MATERIAL, materials.build_leaves, names.TREE_VERSION)
 
 
 def ground_group():
     build = lambda g: ground.build(g, ground_material(), grass_material())
-    return ensure_group(names.GROUND_GROUP, build, names.GROUP_VERSION, PREBUILT)
+    return ensure_group(names.GROUND_GROUP, build, names.GROUND_VERSION, PREBUILT)
 
 
 def tree_group():
     build = lambda g: tree.build(g, bark_material(), leaf_material())
-    return ensure_group(names.TREE_GROUP, build, names.GROUP_VERSION, PREBUILT)
+    return ensure_group(names.TREE_GROUP, build, names.TREE_VERSION, PREBUILT)

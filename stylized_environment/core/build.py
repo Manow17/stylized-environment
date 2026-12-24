@@ -18,6 +18,18 @@ def add_modifier(obj, group):
 # -- Ground --------------------------------------------------------------------
 
 
+def style_ground(obj, style):
+    """Apply a grass style. Grounds from older versions also get the current grass look."""
+    ground = modifier.ground_modifier(obj) or add_modifier(obj, nodes.ground_group())
+    if ground.node_group != nodes.ground_group():
+        ground.node_group = nodes.ground_group()
+        defaults = {}
+        for panel, socket in modifier.sockets(ground):
+            defaults.setdefault(panel, {})[socket.name] = socket.default_value
+        modifier.write(ground, defaults)
+    modifier.write(ground, library.grass_styles()[style][1])
+
+
 def make_ground(obj, style, grass_everywhere):
     """Turn a mesh object into a paintable stylized ground."""
     mesh = obj.data
@@ -29,9 +41,7 @@ def make_ground(obj, style, grass_everywhere):
     mesh.attributes[names.MASK_GRASS].data.foreach_set(
         "value", np.full(len(mesh.vertices), float(grass_everywhere), np.float32)
     )
-    ground = modifier.ground_modifier(obj) or add_modifier(obj, nodes.ground_group())
-    modifier.write(ground, library.grass_styles()[style][1])
-    return ground
+    style_ground(obj, style)
 
 
 def new_ground(collection, size, spacing, style, grass_everywhere, location=(0, 0, 0)):

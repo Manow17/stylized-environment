@@ -37,10 +37,10 @@ def make_active(context, obj, select=True):
 
 
 class GroundAdd(bpy.types.Operator):
-    """Add a plane that is ready for grass, paths and trees"""
+    """Add a new plane that is ready for grass, paths and trees"""
 
     bl_idname = "stylized.ground_add"
-    bl_label = "Add Ground"
+    bl_label = "Add New Ground"
     bl_options = {"REGISTER", "UNDO"}
 
     def execute(self, context):
@@ -52,31 +52,29 @@ class GroundAdd(bpy.types.Operator):
         return {"FINISHED"}
 
 
-class GroundConvert(bpy.types.Operator):
-    """Turn the selected mesh, like a sculpted terrain, into a stylized ground. Adds geometry if it is too coarse to paint on"""
+class GroundCover(bpy.types.Operator):
+    """Cover the whole selected plane or terrain in grass. Adds geometry if it is too coarse to paint on"""
 
-    bl_idname = "stylized.ground_convert"
-    bl_label = "Use Selected Mesh"
+    bl_idname = "stylized.ground_cover"
+    bl_label = "Cover Selected With Grass"
     bl_options = {"REGISTER", "UNDO"}
 
     @classmethod
     def poll(cls, context):
         obj = context.object
-        return (
-            obj and obj.type == "MESH" and obj.mode == "OBJECT"
-            and not modifier.ground_modifier(obj) and not modifier.tree_modifier(obj)
-        )
+        return obj and obj.type == "MESH" and obj.mode == "OBJECT" and not modifier.tree_modifier(obj)
 
     def execute(self, context):
         s, obj = context.scene.stylized, context.object
         if not obj.data.polygons:
             self.report({"ERROR"}, "This mesh has no faces to grow grass on")
             return {"CANCELLED"}
-        if obj.data.users > 1:
-            obj.data = obj.data.copy()
-        if not self._refine(obj, s.detail):
-            self.report({"WARNING"}, "Paint Detail is very fine for this mesh, so strokes will be softer")
-        build.make_ground(obj, s.style, s.grass_everywhere)
+        if not modifier.ground_modifier(obj):
+            if len([o for o in bpy.data.objects if o.data == obj.data]) > 1:
+                obj.data = obj.data.copy()
+            if not self._refine(obj, s.detail):
+                self.report({"WARNING"}, "Paint Detail is very fine for this mesh, so strokes will be softer")
+        build.make_ground(obj, s.style, grass_everywhere=True)
         make_active(context, obj, select=False)
         return {"FINISHED"}
 
@@ -140,9 +138,9 @@ class GrassStyle(bpy.types.Operator):
         return find_ground(context)
 
     def execute(self, context):
-        modifier.write(modifier.ground_modifier(find_ground(context)), library.grass_styles()[self.style][1])
+        build.style_ground(find_ground(context), self.style)
         context.scene.stylized.style = self.style
         return {"FINISHED"}
 
 
-classes = (GroundAdd, GroundConvert, GroundFill, GrassStyle)
+classes = (GroundAdd, GroundCover, GroundFill, GrassStyle)

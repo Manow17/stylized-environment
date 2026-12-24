@@ -67,7 +67,7 @@ class AddonTest(unittest.TestCase):
     # -- Ground and grass --
 
     def test_grass_everywhere_or_bare(self):
-        self.assertGreater(len(tufts(self.ground())), 4000)
+        self.assertGreater(len(tufts(self.ground())), 2500)
         self.settings.grass_everywhere = False
         bare = self.ground()
         self.assertEqual(len(tufts(bare)), 0)
@@ -76,16 +76,16 @@ class AddonTest(unittest.TestCase):
         ground = self.ground()
         mod = modifier.ground_modifier(ground)
         before = tufts(ground)
-        modifier.write(mod, {"Grass": {"Density": 20.0}})
+        modifier.write(mod, {"Grass": {"Density": 10.0}})
         self.assertLess(len(tufts(ground)), len(before) / 2)
-        modifier.write(mod, {"Grass": {"Density": 70.0, "Seed": 9}})
+        modifier.write(mod, {"Grass": {"Density": 34.0, "Seed": 9}})
         self.assertFalse(np.array_equal(tufts(ground)[:50], before[:50]))
 
         def tallest():
             graph = bpy.context.evaluated_depsgraph_get()
             return max(i.matrix_world.to_scale().z for i in graph.object_instances if i.is_instance)
         short = tallest()
-        modifier.write(mod, {"Grass": {"Length": 1.5}})
+        modifier.write(mod, {"Grass": {"Length": 0.46 * 3}})
         self.assertAlmostEqual(tallest() / short, 3.0, delta=0.05)
 
     def test_painting(self):
@@ -96,7 +96,7 @@ class AddonTest(unittest.TestCase):
             canvas.dab("GRASS", (2, 2, 0), 1.5, 1.0)
         canvas.flush()
         grown = tufts(ground)
-        self.assertGreater(len(grown), 100)
+        self.assertGreater(len(grown), 60)
         self.assertLess(np.linalg.norm(grown[:, :2] - 2, axis=1).max(), 1.7)
         canvas.remember()
         canvas.dab("ERASE", (2, 2, 0), 5, 1.0)
@@ -117,7 +117,7 @@ class AddonTest(unittest.TestCase):
         canvas.stroke("PATH", (-5, 0, 0), (5, 0, 0), 2.0, 1.0, invert=True)
         canvas.stroke("PATH", (-5, 0, 0), (5, 0, 0), 2.0, 1.0, invert=True)
         canvas.flush()
-        self.assertLess(np.abs(tufts(ground)[:, 1]).min(), 0.05)
+        self.assertLess(np.abs(tufts(ground)[:, 1]).min(), 0.1)
 
     def test_ground_follows_grass_color(self):
         ground = self.ground()
@@ -127,15 +127,37 @@ class AddonTest(unittest.TestCase):
         self.assertGreater(before[0], before[2])
         self.assertGreater(after[2], after[0])
 
-    def test_convert_coarse_mesh(self):
+    def test_cover_plain_plane(self):
         bpy.ops.mesh.primitive_plane_add(size=6)
         self.settings.detail = 0.3
-        self.assertEqual(bpy.ops.stylized.ground_convert(), {"FINISHED"})
+        self.assertEqual(bpy.ops.stylized.ground_cover(), {"FINISHED"})
         self.settings.detail = 0.15
         mesh = bpy.context.object.data
         longest = max((mesh.vertices[a].co - mesh.vertices[b].co).length for a, b in (e.vertices for e in mesh.edges))
         self.assertLessEqual(longest, 0.3 * 1.5)
-        self.assertGreater(len(tufts(bpy.context.object)), 1000)
+        spots = tufts(bpy.context.object)
+        self.assertGreater(len(spots), 800)
+        for corner in ((-3, -3), (-3, 3), (3, -3), (3, 3)):  # Grass reaches every corner.
+            self.assertLess(np.linalg.norm(spots[:, :2] - corner, axis=1).min(), 0.4)
+
+    def test_cover_fills_painted_ground(self):
+        self.settings.grass_everywhere = False
+        ground = self.ground()
+        self.assertEqual(len(tufts(ground)), 0)
+        bpy.ops.stylized.ground_cover()
+        self.assertGreater(len(tufts(ground)), 2500)
+
+    def test_old_grounds_get_the_new_grass(self):
+        ground = self.ground()
+        mod = modifier.ground_modifier(ground)
+        current = mod.node_group
+        old = current.copy()
+        old["stz_version"] = 1
+        mod.node_group = old
+        modifier.write(mod, {"Grass": {"Width": 0.022}})
+        bpy.ops.stylized.grass_style(style="meadow")
+        self.assertEqual(mod.node_group, current)
+        self.assertAlmostEqual(modifier.read(mod)["Grass"]["Width"], 0.12)
 
     # -- Trees --
 

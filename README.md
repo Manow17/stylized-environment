@@ -6,11 +6,11 @@ A Blender 5.3+ addon for painterly worlds: paint grass and paths, plant stylized
 
 ## Install
 
-Drag `dist/stylized_environment-1.0.0.zip` into Blender. Then open the **Stylized** tab in the 3D view sidebar (press `N`).
+Drag `dist/stylized_environment-1.1.0.zip` into Blender. Then open the **Stylized** tab in the 3D view sidebar (press `N`).
 
 ## Use
 
-1. **Ground:** pick a grass style and press *Add Ground*, or turn your own terrain into one with *Use Selected Mesh*.
+1. **Ground:** pick a grass style, select your plane or terrain and press *Cover Selected With Grass*. No plane yet? Press *Add New Ground*.
 2. **Paint:** choose Grass, Path, Erase or Color and drag over the ground.
 3. **Trees:** press *Plant Trees*, pick a tree from the bar at the bottom and click or drag.
 4. **Lighting Mood:** one click for sun and sky. Use Material Preview or Rendered shading to see colours.

@@ -3,19 +3,19 @@
 from ..core import names
 from .shared import GOLDEN_ANGLE, TAU, aim, blade_strip, masks, own_transform, to_world, wind_push
 
-BLADES = 9
+BLADES = 6
 VARIANTS = 6
 
 
 def build(g, ground_material, grass_material):
     source = g.geometry()
     with g.panel("Grass", closed=False):
-        density = g.float("Density", 70.0, 0.0, 1000.0, "Tufts per square metre")
-        length = g.float("Length", 0.5, 0.01, 10.0, "Blade length", "DISTANCE")
-        length_random = g.float("Length Random", 0.5, 0.0, 1.0, subtype="FACTOR")
-        width = g.float("Width", 0.022, 0.001, 0.5, "Blade width", "DISTANCE")
-        spread = g.float("Tuft Spread", 0.14, 0.0, 2.0, "How far blades sit from the tuft centre", "DISTANCE")
-        bend = g.float("Bend", 0.45, 0.0, 2.0, "How much each blade curls over")
+        density = g.float("Density", 34.0, 0.0, 1000.0, "Tufts per square metre")
+        length = g.float("Length", 0.46, 0.01, 10.0, "Blade length", "DISTANCE")
+        length_random = g.float("Length Random", 0.35, 0.0, 1.0, subtype="FACTOR")
+        width = g.float("Width", 0.12, 0.001, 0.5, "Blade width", "DISTANCE")
+        spread = g.float("Tuft Spread", 0.2, 0.0, 2.0, "How far blades sit from the tuft centre", "DISTANCE")
+        bend = g.float("Bend", 0.4, 0.0, 2.0, "How much each blade curls over")
         flow = g.float("Flow", 0.35, 0.0, 2.0, "How much the whole field leans in swirling directions")
         seed = g.int("Seed", 0, 0, 100000)
         preview = g.float("Viewport Amount", 1.0, 0.0, 1.0, "Share of the grass shown in the viewport", "FACTOR")
@@ -90,8 +90,11 @@ def build(g, ground_material, grass_material):
                 "GeometryNodeInputNamedAttribute", names.TINT, data_type="FLOAT_COLOR"
             ))["Alpha"],
         )
-        points = g.store(points, names.ROOT_COLOR, painted, "FLOAT_COLOR")
-        points = g.store(points, names.TIP_COLOR, g.mix(tip, lit, recolored), "FLOAT_COLOR")
+        # Broad light and dark areas, like big brush washes under the blades.
+        wash = g.smooth(g.noise(spot, 0.45, 1.0)["Factor"], 0.3, 0.7) * 0.35 + 0.8
+        points = g.store(points, names.ROOT_COLOR, g.scale_color(painted, wash), "FLOAT_COLOR")
+        tips = g.scale_color(g.mix(tip, lit, recolored), wash)
+        points = g.store(points, names.TIP_COLOR, tips, "FLOAT_COLOR")
 
         swirl = g.noise(spot, 0.12, 1.0)["Factor"] * TAU * 1.5
         gust = wind_push(g, spot, wind, speed)
@@ -130,10 +133,11 @@ def _tufts(g, width, spread, bend, material):
         across = g.vec(-g.sin(heading), g.cos(heading))
         height = g.random(0.55, 1.0, i, 13)
         curl = bend * g.random(0.4, 1.3, i, 14) * along * along
-        half = width * 0.5 * (1.0 - along) ** 0.7
+        half = width * 0.5 * (1.0 - along ** 1.7)  # Broad like a brush dab, with a clear point.
         shape = foot + forward * height * curl + across * side * half + g.vec(z=height * along * (1.0 - curl * 0.35))
 
         strips = g.store(strips, names.ALONG, along)
+        strips = g.store(strips, names.VARY, g.random(-1.0, 1.0, i, 15))
         strips = g.move(strips, position=shape)
         strips = g.node("GeometryNodeSetMaterial", strips, material=material).out
         return g.node("GeometryNodeSplitToInstances", strips, group_id=g.attr("_id") // BLADES)["Instances"]

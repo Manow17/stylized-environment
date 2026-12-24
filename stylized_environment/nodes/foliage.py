@@ -138,7 +138,7 @@ def _sprigs(g, p):
         shape = out * 0.25 + (heading * along + across * side * outline - g.vec(z=along * along * 0.25)) * reach
 
         strips = g.store(strips, names.ALONG, along)
-        strips = g.store(strips, names.LEAF_VARY, g.random(-1.0, 1.0, i, 24))
+        strips = g.store(strips, names.VARY, g.random(-1.0, 1.0, i, 24))
         strips = g.move(strips, position=shape)
         strips = g.node("GeometryNodeSetMaterial", strips, material=p.materials["leaf"]).out
         return g.node("GeometryNodeSplitToInstances", strips, group_id=g.attr("_id") // SPRIG_LEAVES)["Instances"]

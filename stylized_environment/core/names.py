@@ -1,6 +1,8 @@
 """Every name shared between Python, geometry nodes and shaders."""
 
-GROUP_VERSION = 1
+# Raise these when the nodes change, so existing scenes can tell old from new.
+GROUND_VERSION = 2
+TREE_VERSION = 1
 
 GROUND_GROUP = "Stylized Ground"
 TREE_GROUP = "Stylized Tree"
@@ -26,8 +28,8 @@ SHADE_NORMAL = "stz_normal"
 ROOT_COLOR = "stz_root"
 TIP_COLOR = "stz_tip"
 LEAF_COLOR = "stz_leaf"
-LEAF_VARY = "stz_vary"
 ALONG = "stz_along"
+VARY = "stz_vary"
 BARK_LIGHT = "stz_bark_light"
 BARK_DARK = "stz_bark_dark"
 BARK_COORD = "stz_bark_coord"

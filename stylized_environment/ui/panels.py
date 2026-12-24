@@ -40,16 +40,16 @@ class GroundPanel(StylizedPanel, bpy.types.Panel):
 
     def draw(self, context):
         layout, s = self.layout, context.scene.stylized
+        layout.prop(s, "style", text="")
+        cover = layout.row()
+        cover.scale_y = 1.6
+        cover.operator("stylized.ground_cover", icon="OUTLINER_OB_CURVES")
         column = layout.column(align=True)
-        column.prop(s, "style", text="")
         row = column.row(align=True)
         row.prop(s, "ground_size")
         row.prop(s, "detail", text="Detail")
-        column.prop(s, "grass_everywhere")
-        column = layout.column(align=True)
-        column.scale_y = 1.3
         column.operator("stylized.ground_add", icon="MESH_PLANE")
-        column.operator("stylized.ground_convert", icon="MESH_DATA")
+        column.prop(s, "grass_everywhere")
 
 
 class PaintPanel(StylizedPanel, bpy.types.Panel):

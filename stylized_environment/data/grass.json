@@ -1,7 +1,7 @@
 {
   "golden": {
     "label": "Golden Field",
-    "Grass Color": {"Color": "#b98a2c", "Tip Color": "#f0cc62", "Patch Color": "#cf9a34"},
+    "Grass Color": {"Color": "#c79a2e", "Tip Color": "#fbe07a", "Patch Color": "#d9ab3c"},
     "Ground": {"Soil Color": "#8a6a3e", "Path Color": "#7a553a"}
   },
   "meadow": {
